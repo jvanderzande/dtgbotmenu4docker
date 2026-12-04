@@ -134,6 +134,9 @@ if (strtolower(getenv('CHECK4UPDATES')) == 'y') {
     }
 
    $(document).ready(function() {
+        // resize content when window size changes
+        window.addEventListener('resize', resizedivs);
+
         // start the init cycle
         InitialCheck();
         Get_log()
@@ -221,10 +224,23 @@ if (strtolower(getenv('CHECK4UPDATES')) == 'y') {
             async: true,
             timeout: 2000,
             success: function(rdata) {
-                let jdata = JSON.parse(rdata);
+                try {
+                        jdata = JSON.parse(rdata);
+                }
+                catch (err) {
+                    console.warn("Invalid logfile response:", err.message);
+                    let pos = Number(err.message.match(/position (\d+)/)?.[1] || 0);
+                    let from = Math.max(0, pos - 50)
+                    let to = pos + 50
+                    let pstring = JSON.stringify(rdata.substring(from, to));
+                    console.warn("Problem area " + from + "-" + to + ":", pstring);
+                    jdata["data"]= "⚠️ WARNING: Received invalid logfile data.\n" +
+                                    "JSON error: " + err.message;
+                    jdata["data"] += "\\nProblem area " + from + "-" + to + ":", pstring;
+                }
                 let Tloopts = Number(jdata["loopts"]) || 0
-                let Tconnected = jdata["connected"]
-                let Tstatus = Number(jdata["status"])
+                let Tconnected = jdata["connected"] || '?'
+                let Tstatus = Number(jdata["status"] || 0)
                 let Ttime = new Date(jdata["time"]).getTime() || Tloopts * 1000
                 data = jdata["data"]
                 if (data == "Login Required") {

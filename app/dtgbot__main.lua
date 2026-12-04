@@ -1,4 +1,4 @@
-_G.dtgbot_version = '1.0 202610201433'
+_G.dtgbot_version = '1.0 202612041055'
 --[[
 	Main process for DTGBOT
 	Developer: jvdzande
@@ -368,10 +368,11 @@ local xreturn_status, xresult =
 			local response = ''
 			local decoded_response
 			local reloadmodules = false
+			local TGfailures = 0
 			-- ==================================================================================================
 			-- closed loop to retrieve Telegram messages while service is running
 			-- ==================================================================================================
-			Print_to_Log(-1, '#> Starting message loop with Telegram servers')
+			Print_to_Log(-1, '✉️ Starting message loop with Telegram servers')
 			_G.Persistent.TelegramBotOffset = _G.Persistent.TelegramBotOffset or 0
 			Print_to_Log(1, 'TelegramBotOffset=' .. (_G.Persistent.TelegramBotOffset))
 			local longpollmaxtime = 1
@@ -415,7 +416,7 @@ local xreturn_status, xresult =
 						if not telegram_connected then
 							-- Show this logmessage when DTGBOT starts
 							if telegram_startup then
-								Print_to_Log(-1, '-> In contact with Telegram servers. Start Longpoll loop every ' .. _G.Telegram_Longpoll_TimeOut .. ' seconds..')
+								Print_to_Log(-1, '⚡In contact with Telegram servers. Start Longpoll loop every ' .. _G.Telegram_Longpoll_TimeOut .. ' seconds..')
 								if _G.BotLogFile ~= '' then
 									Print_to_Log(-1, '===========================================================================')
 									Print_to_Log(-1, 'Further detailed Logging can be found in ' .. _G.BotLogFile)
@@ -425,7 +426,8 @@ local xreturn_status, xresult =
 								telegram_startup = false
 							else
 								-- Show this log message when Telegram had connection failures and connect is restored
-								Print_to_Log(-1, '-> Connection to Telegram servers restored.')
+								Print_to_Log(-1, '✅ Connection to Telegram servers restored.')
+								TGfailures = 0
 							end
 							telegram_connected = true
 						end
@@ -442,19 +444,22 @@ local xreturn_status, xresult =
 						CheckLogs()
 					elseif status == 409 then
 						if telegram_connected then
-							Print_to_Log(-1, _G.Sprintf('### rc:%s Is there another Longpoll or Webhook active for this bot? response: %s', (status or '?'), (response or '?')))
+							Print_to_Log(-1, _G.Sprintf('⛔ rc:%s Is there another Longpoll or Webhook active for this bot? response: %s', (status or '?'), (response or '?')))
 							telegram_connected = false
+							os.execute('sleep 10')
 						end
 					elseif status == 429 then
 						-- error_code":429,"description":"Too Many Requests: retry after 5"
-						Print_to_Log(0, _G.Sprintf('Longpoll ended with rc:%s response:%s', status, (response or '?')))
+						Print_to_Log(0, _G.Sprintf('❗Longpoll ended with rc:%s response:%s', status, (response or '?')))
 						os.execute('sleep 6')
 						response = ''
 					else
-						Print_to_Log(0, _G.Sprintf('Longpoll ended with rc:%s response:%s', status, (response or '?')))
+						Print_to_Log(2, _G.Sprintf('❗Longpoll ended with rc:%s response:%s', status, (response or '?')))
 						-- status <> 200 ==> error?
-						if telegram_connected then
-							Print_to_Log(-1, _G.Sprintf('\n### Lost contact with Telegram servers, rc:%s response:%s', (status or '?'), (response or '?')))
+						TGfailures = TGfailures + 1
+						longpollmaxtime = 1
+						if telegram_connected and TGfailures > 5 then
+							Print_to_Log(-1, _G.Sprintf('⛔ Lost contact with Telegram servers, rc:%s response:%s', (status or '?'), (response or '?')))
 							telegram_connected = false
 						end
 						-- pause a little on failure
@@ -482,27 +487,27 @@ local xreturn_status, xresult =
 
 				-->> Start processing message and capture any errors to avoid hardcrash
 				if tt['callback_query'] ~= nil then
-					Print_to_Log(0, _G.Sprintf('=> Received Telegram callback_query id: %s Content: %s', tt.update_id, _G.JSON.encode(tt['callback_query'])))
+					Print_to_Log(0, _G.Sprintf('📥 Received Telegram callback_query id: %s Content: %s', tt.update_id, _G.JSON.encode(tt['callback_query'])))
 				elseif tt['channel_post'] ~= nil then
-					Print_to_Log(0, _G.Sprintf('=> Received Telegram channel_post   id: %s Content: %s', tt.update_id, _G.JSON.encode(tt['channel_post'])))
+					Print_to_Log(0, _G.Sprintf('📥 Received Telegram channel_post   id: %s Content: %s', tt.update_id, _G.JSON.encode(tt['channel_post'])))
 				elseif not tt['message'] and tt['edited_message'] then
-					Print_to_Log(0, _G.Sprintf('=> Received Telegram edited_message id: %s Content: %s', tt.update_id, _G.JSON.encode(tt['edited_message'])))
+					Print_to_Log(0, _G.Sprintf('📥 Received Telegram edited_message id: %s Content: %s', tt.update_id, _G.JSON.encode(tt['edited_message'])))
 				elseif tt['message'] ~= nil then
-					Print_to_Log(0, _G.Sprintf('=> Received Telegram message        id: %s Content: %s', tt.update_id, _G.JSON.encode(tt['message'])))
+					Print_to_Log(0, _G.Sprintf('📥 Received Telegram message        id: %s Content: %s', tt.update_id, _G.JSON.encode(tt['message'])))
 				end
 				local result_status, result, result_err = xpcall(PreProcess_Received_Message, ErrorHandler, tt)
 				if not result_status then
 					-- HardError encountered so reporting the information
 					-- reload LUA modules so they can be updated without restarting the service
-					Print_to_Log(0, _G.Sprintf('<- !!! Msg process hard failed: \nError:%s\n%s', result[1], result[2]))
+					Print_to_Log(0, _G.Sprintf('❗<- Msg process hard failed: \nError:%s\n%s', result[1], result[2]))
 					reloadmodules = true
 				else
 					-- No Hard Errors, so check for second retuned param which is used for internal errors
 					if (result_err or '') ~= '' then
-						Print_to_Log(0, _G.Sprintf('<- !!! Msg process failed:%s %s', result, result_err))
+						Print_to_Log(0, _G.Sprintf('❗<- Msg process failed:%s %s', result, result_err))
 						reloadmodules = true
 					else
-						Print_to_Log(0, _G.Sprintf('<= Msg processed: %s', result))
+						Print_to_Log(0, _G.Sprintf('✅<= Msg processed: %s', result))
 					end
 				end
 				-- save the persistent variables afer each message processed

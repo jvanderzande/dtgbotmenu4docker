@@ -1,4 +1,4 @@
-_G.dtg_main_functions_version = '1.0 202609171436'
+_G.dtg_main_functions_version = '1.0 202612041053'
 _G.msgids_removed = {}
 --[[
 	Functions library for the Main process in DTGBOT
@@ -62,7 +62,7 @@ function _G.DtgBot_Initialise()
 	local telegram_connected = false
 	local domoticz_connected = false
 	local loopcount = 0
-	Print_to_Log(-1, '>> Start Initial connectivity check for Domoticz and Telegram ==')
+	Print_to_Log(-1, '🔍Start Initial connectivity check for Domoticz and Telegram ==')
 
 	_G.Persistent.NotFirstCheck = _G.Persistent.NotFirstCheck or 0
 
@@ -102,10 +102,10 @@ function _G.DtgBot_Initialise()
 		-- Keep retrying when we where connected before
 		if _G.Persistent.NotFirstCheck == 1 then
 			if not domoticz_connected then
-				Print_to_Log(-1, '!> problem connecting to DomoticzURL=' .. _G['DomoticzUrl'] .. '. Is the server up?')
+				Print_to_Log(-1, '❗ problem connecting to DomoticzURL=' .. _G['DomoticzUrl'] .. '. Is the server up?')
 			end
 			if not telegram_connected then
-				Print_to_Log(-1, '!> problem connecting to TelegramBotUrl=' .. _G['Telegram_Url'] .. '. did the BOTTOKEN change or are there connection issues?')
+				Print_to_Log(-1, '❗ problem connecting to TelegramBotUrl=' .. _G['Telegram_Url'] .. '. did the BOTTOKEN change or are there connection issues?')
 			end
 			Print_to_Log(-1, 'Will try again in 15 seconds.')
 			os.execute('sleep 15')
@@ -113,10 +113,10 @@ function _G.DtgBot_Initialise()
 			-- Don't retry when container is started for the firsttime assuming the compose definition is wrong
 			Print_to_Log(-1, '> ------------------------------------------------------------------')
 			if not domoticz_connected then
-				Print_to_Log(-1, '!> problem connecting to DomoticzURL=' .. _G['DomoticzUrl'] .. '. Is it correct in the compose definitions ?')
+				Print_to_Log(-1, '❗ problem connecting to DomoticzURL=' .. _G['DomoticzUrl'] .. '. Is it correct in the compose definitions ?')
 			end
 			if not telegram_connected then
-				Print_to_Log(-1, '!> problem connecting to Telegram with BotToken=' .. _G['Telegram_Url'] .. '. Is it the correct BOTTOKEN?')
+				Print_to_Log(-1, '❗ problem connecting to Telegram with BotToken=' .. _G['Telegram_Url'] .. '. Is it the correct BOTTOKEN?')
 			end
 			Print_to_Log(-1, '!> Fix your docker-compose.yml environment variable(s) and try to restart.')
 			Print_to_Log(-1, '!> environment:')
@@ -210,7 +210,7 @@ function PreProcess_Received_Message(tt)
 	if not ID_WhiteList_Check(SenderID) then
 		Print_to_Log(2, 'id ' .. SenderID .. ' not in white list, command ignored')
 		Telegram_SendMessage(ChatID, '⚡️Id ' .. SenderID .. ' has no access⚡️', msg_id)
-		return '', 'ID not authorized'
+		return '', '❗ID not authorized'
 	end
 
 	local chat_type = ''
@@ -282,20 +282,20 @@ function PreProcess_Received_Message(tt)
 	end
 	-- No hard error process
 	if result_err3 == nil then
-		Print_to_Log(0, '<- Succesfully handled incoming request: ' .. result3)
+		Print_to_Log(0, '<- Successfully handled incoming request: ' .. result3)
 	else
 		if msg_type == 'voice' then
-			Print_to_Log(0, '!! Voice file received but voice.sh or lua not found to process it. skipping the message.')
-			Telegram_SendMessage(ChatID, '⚡️ voice.sh or lua missing?? ⚡️', msg_id)
+			Print_to_Log(0, '❗ Voice file received but voice.sh or lua not found to process it. skipping the message.')
+			Telegram_SendMessage(ChatID, '❗ voice.sh or lua missing?? ⚡️', msg_id)
 		elseif msg_type == 'video' then
-			Print_to_Log(0, '!! Video file received but video_note.sh or lua not found to process it. Skipping the message.')
-			Telegram_SendMessage(ChatID, '⚡️ video_note.sh or lua missing?? ⚡️', msg_id)
+			Print_to_Log(0, '❗ Video file received but video_note.sh or lua not found to process it. Skipping the message.')
+			Telegram_SendMessage(ChatID, '❗ video_note.sh or lua missing?? ⚡️', msg_id)
 		elseif msg_type == 'private' then
-			Print_to_Log(0, '!! Other messages received but other_private_message.sh or lua not found to process it. Skipping the message.')
-			Telegram_SendMessage(ChatID, '⚡️ other_private_message.sh or lua missing?? ⚡️', msg_id)
+			Print_to_Log(0, '❗ Other messages received but other_private_message.sh or lua not found to process it. Skipping the message.')
+			Telegram_SendMessage(ChatID, '❗ other_private_message.sh or lua missing?? ⚡️', msg_id)
 		else
 			--print(ReceivedText)
-			Telegram_SendMessage(ChatID, '⚡️ ' .. (result or '?') .. ' ' .. (result_err3 or '?') .. ' ⚡️', msg_id)
+			Telegram_SendMessage(ChatID, '❗ ' .. (result or '?') .. ' ' .. (result_err3 or '?') .. ' ⚡️', msg_id)
 		end
 	end
 	return result3, result_err3
@@ -686,12 +686,12 @@ function Print_to_Log(loglevel, logmessage, ...)
 		if _G.BotLogFile ~= '' then
 			local file = io.open(_G.BotLogFile, 'a')
 			if file ~= nil then
-				file:write(_G.Sprintf('%s %s: %s %s\n', os.date('%Y-%m-%d %H:%M:%S'), lvl3 .. lvl2, msgprev, logmessage))
+				file:write(_G.Sprintf('%s %s:%s %s\n', os.date('%Y-%m-%d %H:%M:%S'), lvl3 .. lvl2, msgprev, logmessage))
 				file:close()
 			end
 		end
 		if logconsole or _G.BotLogFile == '' then
-			print(_G.Sprintf('%s %s: %s %s', os.date('%Y-%m-%d %H:%M:%S'), lvl3 .. lvl2, msgprev, logmessage))
+			print(_G.Sprintf('%s %s:%s %s', os.date('%Y-%m-%d %H:%M:%S'), lvl3 .. lvl2, msgprev, logmessage))
 		end
 	end
 end
@@ -853,7 +853,7 @@ function Load_LUA_Modules()
 	else
 		Print_to_Log(0, ' -module->dtgbot_inlineaction  commands:' .. (result4 or '???'))
 	end
-	-- check if dtgmenu.lua loaded succesfully
+	-- check if dtgmenu.lua loaded Successfully
 	if _G.Available_Commands['dtgmenu'] ~= nil then
 		Print_to_Log(0, 'loaded dtgmenu_version      :' .. (_G.dtgmenu_version or '?'))
 		if _G.dtgmenuinline_version then
@@ -1205,7 +1205,7 @@ function Perform_Webquery(url, loglevel, timeout)
 		local lWeb_Data = Web_Data:gsub('.-<body>(.-)</body>.*', '%1')
 		lWeb_Data = lWeb_Data:gsub('[\r\n]', '')
 		Print_to_Log(loglevel, lWeb_Data, 1)
-		return ''
+		return 'Moved Permanently', httprc
 	end
 	-- Check redirection to warn
 	if (url ~= redirecturl and redirecturl ~= '?') then
@@ -1229,7 +1229,7 @@ function Perform_Webquery(url, loglevel, timeout)
 		Print_to_Log(loglevel, '### Error: unsupported protocol.')
 		Print_to_Log(loglevel, '###  This website still uses tls 1.0 and Debian Buster (and up) has set the minssl to tls 1.2 so will fail.')
 		Print_to_Log(loglevel, '###  To fix: Set /etc/ssl/openssl.cnf; goto section [system_default_sect]; Change-> MinProtocol = TLSv1.0 ;  and reboot')
-		return ''
+		return Web_Error, httprc
 	end
 
 	return Web_Data, httprc

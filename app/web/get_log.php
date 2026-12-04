@@ -66,7 +66,7 @@ foreach ($out[1] as $TelegramId) {
         // Add as blocked and show in the gui
         $cnt += 1;
         $CurrDTGBotConfig["ChatIDWhiteList"][$TelegramId] = ["Name" => "???","Active" => "false"];
-        file_put_contents($file, date("Y-m-d H:i:s") . " !!! Telegram ChatID $TelegramId added to ChatIDWhiteList. Open Configuration Menu to unblock the account.\n", FILE_APPEND);
+        file_put_contents($file, date("Y-m-d H:i:s") . "⚠️Telegram ChatID $TelegramId added to ChatIDWhiteList. Open Configuration Menu to unblock the account.\n", FILE_APPEND);
     }
 }
 if ($cnt > 0) {
@@ -82,7 +82,7 @@ echo '"loopts": "' . filemtime('/tmp/dtgloop.txt') . '" ,';
 echo '"status": "' . $astatusdata['status'] . '" ,';
 echo '"connected": "' . $astatusdata['connected'] . '" ,';
 echo '"time": "' . $astatusdata['time'] . '" ,';
-echo '"data": "' .htmlspecialchars((string)str_replace("\n", "\\n", $logtext)) . '"';
+echo '"data": ' . json_encode((string)$logtext);
 echo '}';
 
 function get_log($file, $compressed=false, $lastlines=0) {
@@ -213,7 +213,7 @@ function rotateLogfile(string $file, bool $pforced = false): void
     // truncate + init line
     file_put_contents(
         $file,
-        date('Y-m-d H:i:s') . "=============== Logfile $file rotated to -> {$rotated} =======================\n"
+        date('Y-m-d H:i:s') . " =============== Logfile $file rotated to -> {$rotated} =======================\n"
     );
 
     // compress rotated file
