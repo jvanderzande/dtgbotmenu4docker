@@ -1,4 +1,4 @@
-_G.dtgbot_version = '1.0 202612041055'
+_G.dtgbot_version = '1.0 202612140932'
 --[[
 	Main process for DTGBOT
 	Developer: jvdzande
@@ -369,6 +369,7 @@ local xreturn_status, xresult =
 			local decoded_response
 			local reloadmodules = false
 			local TGfailures = 0
+			local lastTG = "?"
 			-- ==================================================================================================
 			-- closed loop to retrieve Telegram messages while service is running
 			-- ==================================================================================================
@@ -413,6 +414,8 @@ local xreturn_status, xresult =
 					end
 					-----------------------------------------------------------------------------------------------------------
 					if status == 200 then
+						lastTG = tostring(os.date('%Y-%m-%d %H:%M:%S'))
+						TGfailures = 0
 						if not telegram_connected then
 							-- Show this logmessage when DTGBOT starts
 							if telegram_startup then
@@ -427,7 +430,6 @@ local xreturn_status, xresult =
 							else
 								-- Show this log message when Telegram had connection failures and connect is restored
 								Print_to_Log(-1, '✅ Connection to Telegram servers restored.')
-								TGfailures = 0
 							end
 							telegram_connected = true
 						end
@@ -459,7 +461,7 @@ local xreturn_status, xresult =
 						TGfailures = TGfailures + 1
 						longpollmaxtime = 1
 						if telegram_connected and TGfailures > 5 then
-							Print_to_Log(-1, _G.Sprintf('⛔ Lost contact with Telegram servers, rc:%s response:%s', (status or '?'), (response or '?')))
+							Print_to_Log(-1, _G.Sprintf('⛔ Lost contact with Telegram servers, rc:%s response:%s  LastOK:%s', (status or '?'), (response or '?'),(lastTG or '?')))
 							telegram_connected = false
 						end
 						-- pause a little on failure
@@ -499,15 +501,15 @@ local xreturn_status, xresult =
 				if not result_status then
 					-- HardError encountered so reporting the information
 					-- reload LUA modules so they can be updated without restarting the service
-					Print_to_Log(0, _G.Sprintf('❗<- Msg process hard failed: \nError:%s\n%s', result[1], result[2]))
+					Print_to_Log(0, _G.Sprintf('❗ Msg process hard failed: \nError:%s\n%s', result[1], result[2]))
 					reloadmodules = true
 				else
 					-- No Hard Errors, so check for second retuned param which is used for internal errors
 					if (result_err or '') ~= '' then
-						Print_to_Log(0, _G.Sprintf('❗<- Msg process failed:%s %s', result, result_err))
+						Print_to_Log(0, _G.Sprintf('❗ Msg process failed:%s %s', result, result_err))
 						reloadmodules = true
 					else
-						Print_to_Log(0, _G.Sprintf('✅<= Msg processed: %s', result))
+						Print_to_Log(0, _G.Sprintf('✅  Msg processed: %s', result))
 					end
 				end
 				-- save the persistent variables afer each message processed
