@@ -1,4 +1,4 @@
-_G.dtgbot_version = '1.0 202612140932'
+_G.dtgbot_version = '1.0 202612140935'
 --[[
 	Main process for DTGBOT
 	Developer: jvdzande
@@ -359,6 +359,10 @@ local xreturn_status, xresult =
 
 			-- initialise tables
 			_G.DtgBot_Initialise()
+
+
+			-- Init Telegrambot menuitems
+			Telegram_SetMainMenu()
 
 			-- Get the updates
 			local telegram_connected = false

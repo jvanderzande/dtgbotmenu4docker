@@ -1,4 +1,4 @@
-_G.dtg_main_functions_version = '1.0 202612041053'
+_G.dtg_main_functions_version = '1.0 202612141830'
 _G.msgids_removed = {}
 --[[
 	Functions library for the Main process in DTGBOT
@@ -28,7 +28,7 @@ end
 function _G.PerformTelegramRequest(url)
 	Print_to_Log(9, url)
 	local timeout =_G.Telegram_Longpoll_TimeOut or 30
-	local response, returncode = _G.Perform_Webquery(url, 99, timeout+5)
+	local response, returncode = _G.Perform_Webquery(url, 9, timeout+5)
 	Print_to_Log(9, 'Telegram response:', returncode, response)
 	return response, returncode
 end
@@ -969,6 +969,50 @@ function ID_WhiteList_Check(SendTo)
 end
 
 -- ====  Telegram functions ================================================================
+---------------------------------------------------------
+-- Set the Telegram BOT inputline Menu active and options
+function Telegram_SetMainMenu()
+	local inpcommands = ''
+	if (ShowInputlineMenu and _G.ConfigActive.DTGMenu_InputMenu_commands) then
+		local result = {}
+		Print_to_Log(0, 'lang:' .. _G.MenuLanguage .. 'items:' .. (JSON.encode(_G.DTGMenu_Lang[_G.MenuLanguage]) or '??') )
+		for i = 0, 10 do
+			local item = _G.ConfigActive.DTGMenu_InputMenu_commands[tostring(i)]
+			if item then
+				Print_to_Log(0, 'lang:' .. _G.MenuLanguage .. ' item.description:' .. (item.description or '??')  .. ' trans: ' .. (_G.DTGMenu_Lang[_G.MenuLanguage].command[item.description] or '??') )
+				table.insert(result, {
+					command = item.command,
+					description = _G.DTGMenu_Lang[_G.MenuLanguage].command[item.description] or item.description
+				})
+			end
+		end
+		inpcommands = JSON.encode(result) or ''
+	end
+	-- Set the Menu as requested
+	local TBmenu = '{"type":"commands"}'
+	if inpcommands == '' then
+		TBmenu = '{"type": "default"}'
+	end
+
+	local response, status = _G.PerformTelegramRequest(_G.Telegram_Url .. 'setChatMenuButton?commands=' .. Url_Encode(TBmenu))
+	if status == 200 then
+		Print_to_Log(0, _G.Sprintf('Set setChatMenuButton done. status=%s -> %s', status, response))
+	else
+		Print_to_Log(0, _G.Sprintf('Set setChatMenuButton failed. status=%s -> %s', status, response))
+	end
+	-- Remove the menu settings when requested
+	if inpcommands == '' then
+		inpcommands = 'deleteMyCommands'
+	else
+		inpcommands = 'setMyCommands?commands=' .. Url_Encode(inpcommands)
+	end
+	local response, status = _G.PerformTelegramRequest(_G.Telegram_Url .. inpcommands)
+	if status == 200 then
+		Print_to_Log(0, _G.Sprintf('Set %s done. status=%s -> %s',inpcommands, status, response))
+	else
+		Print_to_Log(0, _G.Sprintf('❗Inputline Menu load error: %s status=%s -> %s',inpcommands, status, response))
+	end
+end
 ---------------------------------------------------------
 -- Send Message to Telegram
 function Telegram_SendMessage(SendTo, Message, MessageId, replymarkup, chat_type, handled_by)

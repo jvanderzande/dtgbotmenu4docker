@@ -73,6 +73,8 @@ if ($action == "get") {
     unset($ConfigUser["ButtonTextwidth"]);
     unset($ConfigUser["FullMenu"]);
     unset($ConfigUser["AlwaysResizeMenu"]);
+    unset($ConfigUser["ShowInputlineMenu"]);
+    unset($ConfigUser["ExitMenuOnKeyb"]);
 
     unset($ConfigUser["DTGMenu_Lang"]);
     unset($ConfigUser["DTGBOT_type_status"]);

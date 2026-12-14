@@ -66,6 +66,7 @@ $StartOption = isset($_POST['StartOption']) ? $_POST['StartOption'] : $StartOpti
     StartOption = '<?php echo $StartOption; ?>';
     let DTGMenu_Lang_editor = null;
     let DTGMenu_Static_submenus_editor = null;
+    let DTGMenu_InputMenu_commands_editor = null
     let DTGBOT_type_status_editor = null;
     $(document).ready(function() {
         // Get current config and wait for it to finish before setting up the gui
@@ -154,10 +155,13 @@ $StartOption = isset($_POST['StartOption']) ? $_POST['StartOption'] : $StartOpti
                     </select>`;
             row.cells[0].onmouseover=function() {HelpText('BotLogLevel')};
 
-            row.insertCell(2).innerHTML =  `<input type="submit" id="restoredefault" value="restore defaults" onclick="RestoreDefaults()" onmouseover="HelpText(this.id)" />`;
-            row.cells[2].colSpan = 4;
-            row.cells[2].style.border = 0;
-            row.cells[2].align = 'center';
+            row.insertCell(2).innerHTML = 'ShowInputlineMenu:';
+            row.cells[2].onmouseover=function() {HelpText('ShowInputlineMenu')};
+            row.insertCell(3).innerHTML =  `<input type="checkbox" id="ShowInputlineMenu" onchange="ChangeConfigInput('ShowInputlineMenu','bool')" onmouseover="HelpText(this.id)" size="1" value="" />`;
+
+            row.insertCell(4).innerHTML = 'ExitMenuOnKeyb:';
+            row.cells[4].onmouseover=function() {HelpText('ExitMenuOnKeyb')};
+            row.insertCell(5).innerHTML =  `<input type="checkbox" id="ExitMenuOnKeyb" onchange="ChangeConfigInput('ExitMenuOnKeyb','bool')" onmouseover="HelpText(this.id)" size="1" value="" />`;
 
             if (init) {
                 return
@@ -180,6 +184,7 @@ $StartOption = isset($_POST['StartOption']) ? $_POST['StartOption'] : $StartOpti
                 <table><tr><td>
                     <input type="submit" id="bLanguage" value="Language" onclick="UpdateTextAreaObject(\'ShowLanguage\')" onmouseover="HelpText(\'DTGMenu_Lang\')" />
                     <input type="submit" id="bStaticMenus" value="StaticMenus" onclick="UpdateTextAreaObject(\'ShowStaticMenus\')" onmouseover="HelpText(\'DTGMenu_Static_submenus\')"  />
+                    <input type="submit" id="bInputMenu" value="InputMenu" onclick="UpdateTextAreaObject(\'ShowInputMenu\')" onmouseover="HelpText(\'DTGMenu_InputMenu_commands\')"  />
                     <input type="submit" id="bDevTypes" value="DevTypes" onclick="UpdateTextAreaObject(\'ShowDevTypes\')" onmouseover="HelpText(\'DTGBOT_type_status\')" />
                     </td>
                     <td><div id="ConfigTextArea"></div></td>
@@ -192,6 +197,8 @@ $StartOption = isset($_POST['StartOption']) ? $_POST['StartOption'] : $StartOpti
             row.innerHTML = '<td onmouseover="HelpText(\'DTGMenu_Lang\')"><textarea id="DTGMenu_Lang"                       style="width:600; height:400; min-height:100; display:block;"></textarea></td>';
             row = ctable2.insertRow();
             row.innerHTML = '<td onmouseover="HelpText(\'DTGMenu_Static_submenus\')"><textarea id="DTGMenu_Static_submenus" style="width:600; height:400; min-height:100; display:none;"></textarea></td>';
+            row = ctable2.insertRow();
+            row.innerHTML = '<td onmouseover="HelpText(\'DTGMenu_InputMenu_commands\')"><textarea id="DTGMenu_InputMenu_commands" style="width:600; height:400; min-height:100; display:none;"></textarea></td>';
             row = ctable2.insertRow();
             row.innerHTML = '<td onmouseover="HelpText(\'DTGBOT_type_status\')"><textarea id="DTGBOT_type_status"           style="width:600; height:400; min-height:100; display:none;"></textarea></td>';
 
@@ -224,11 +231,14 @@ FullMenu = true -- this determines whether to show all levels or skip the Level2
         document.getElementById("ActMenuwidth").value = CurrDTGBotConfig.ActMenuwidth
         document.getElementById("ButtonTextwidth").value = CurrDTGBotConfig.ButtonTextwidth
         document.getElementById("AlwaysResizeMenu").checked = CurrDTGBotConfig.AlwaysResizeMenu
+        document.getElementById("ShowInputlineMenu").checked = CurrDTGBotConfig.ShowInputlineMenu
+        document.getElementById("ExitMenuOnKeyb").checked = CurrDTGBotConfig.ExitMenuOnKeyb
         document.getElementById("FullMenu").checked = CurrDTGBotConfig.FullMenu
 
         document.getElementById("MenuLanguage").value = CurrDTGBotConfig.MenuLanguage
         document.getElementById("DTGMenu_Lang").value = JSON.stringify(CurrDTGBotConfig.DTGMenu_Lang[CurrDTGBotConfig.MenuLanguage], null, 3);
         document.getElementById("DTGMenu_Static_submenus").value = JSON.stringify(CurrDTGBotConfig.DTGMenu_Static_submenus, null, 3);
+        document.getElementById("DTGMenu_InputMenu_commands").value = JSON.stringify(CurrDTGBotConfig.DTGMenu_InputMenu_commands, null, 3);
         document.getElementById("DTGBOT_type_status").value = JSON.stringify(CurrDTGBotConfig.DTGBOT_type_status, null, 3);
 
         if (LastJSONEdit == '') {
@@ -248,6 +258,13 @@ FullMenu = true -- this determines whether to show all levels or skip the Level2
                 lineWrapping: false
 
             });
+            DTGMenu_InputMenu_commands_editor = CodeMirror.fromTextArea(document.getElementById("DTGMenu_InputMenu_commands"), {
+                matchBrackets: true,
+                autoCloseBrackets: true,
+                mode: "application/ld+json",
+                lineWrapping: false
+
+            });
             DTGBOT_type_status_editor = CodeMirror.fromTextArea(document.getElementById("DTGBOT_type_status"), {
                 matchBrackets: true,
                 autoCloseBrackets: true,
@@ -256,6 +273,7 @@ FullMenu = true -- this determines whether to show all levels or skip the Level2
             });
             DTGMenu_Lang_editor.setSize("550", "430");
             DTGMenu_Static_submenus_editor.setSize("550", "430");
+            DTGMenu_InputMenu_commands_editor.setSize("550", "430");
             DTGBOT_type_status_editor.setSize("550", "430");
 
 
@@ -265,6 +283,10 @@ FullMenu = true -- this determines whether to show all levels or skip the Level2
 
             DTGMenu_Static_submenus_editor.on("change", function(cm, change) {
                 testJsonInput(cm, change, "DTGMenu_Static_submenus")
+            });
+
+            DTGMenu_InputMenu_commands_editor.on("change", function(cm, change) {
+                testJsonInput(cm, change, "DTGMenu_InputMenu_commands")
             });
 
             DTGBOT_type_status_editor.on("change", function(cm, change) {
@@ -566,10 +588,12 @@ FullMenu = true -- this determines whether to show all levels or skip the Level2
             LastJSONEdit = option;
             document.getElementById("bLanguage").style.backgroundColor = "#FFDF00";
             document.getElementById("bStaticMenus").style.backgroundColor = "";
+            document.getElementById("bInputMenu").style.backgroundColor = "";
             document.getElementById("bDevTypes").style.backgroundColor = "";
             // show and hide the appropriate codemirror objects belonging to the textareas
             DTGMenu_Lang_editor.getWrapperElement().style.display = "block";
             DTGMenu_Static_submenus_editor.getWrapperElement().style.display = "none";
+            DTGMenu_InputMenu_commands_editor.getWrapperElement().style.display = "none";
             DTGBOT_type_status_editor.getWrapperElement().style.display = "none";
             if (setfocus) DTGMenu_Lang_editor.focus();
             return
@@ -578,10 +602,26 @@ FullMenu = true -- this determines whether to show all levels or skip the Level2
             LastJSONEdit = option;
             document.getElementById("bLanguage").style.backgroundColor = "";
             document.getElementById("bStaticMenus").style.backgroundColor = "#FFDF00";
+            document.getElementById("bInputMenu").style.backgroundColor = "";
             document.getElementById("bDevTypes").style.backgroundColor = "";
             // show and hide the appropriate codemirror objects belonging to the textareas
             DTGMenu_Lang_editor.getWrapperElement().style.display = "none";
             DTGMenu_Static_submenus_editor.getWrapperElement().style.display = "block";
+            DTGMenu_InputMenu_commands_editor.getWrapperElement().style.display = "none";
+            DTGBOT_type_status_editor.getWrapperElement().style.display = "none";
+            if (setfocus) DTGMenu_Static_submenus_editor.focus();
+            return
+        }
+        if(option=='ShowInputMenu') {
+            LastJSONEdit = option;
+            document.getElementById("bLanguage").style.backgroundColor = "";
+            document.getElementById("bStaticMenus").style.backgroundColor = "";
+            document.getElementById("bInputMenu").style.backgroundColor = "#FFDF00";
+            document.getElementById("bDevTypes").style.backgroundColor = "";
+            // show and hide the appropriate codemirror objects belonging to the textareas
+            DTGMenu_Lang_editor.getWrapperElement().style.display = "none";
+            DTGMenu_Static_submenus_editor.getWrapperElement().style.display = "none";
+            DTGMenu_InputMenu_commands_editor.getWrapperElement().style.display = "block";
             DTGBOT_type_status_editor.getWrapperElement().style.display = "none";
             if (setfocus) DTGMenu_Static_submenus_editor.focus();
             return
@@ -590,10 +630,12 @@ FullMenu = true -- this determines whether to show all levels or skip the Level2
             LastJSONEdit = option;
             document.getElementById("bLanguage").style.backgroundColor = "";
             document.getElementById("bStaticMenus").style.backgroundColor = "";
+            document.getElementById("bInputMenu").style.backgroundColor = "";
             document.getElementById("bDevTypes").style.backgroundColor = "#FFDF00";
             // show and hide the appropriate codemirror objects belonging to the textareas
             DTGMenu_Lang_editor.getWrapperElement().style.display = "none";
             DTGMenu_Static_submenus_editor.getWrapperElement().style.display = "none";
+            DTGMenu_InputMenu_commands_editor.getWrapperElement().style.display = "none";
             DTGBOT_type_status_editor.getWrapperElement().style.display = "block";
             if (setfocus) DTGBOT_type_status_editor.focus();
             return
@@ -783,6 +825,8 @@ FullMenu = true -- this determines whether to show all levels or skip the Level2
     helptextHtml["ButtonTextwidth"] = "Max textlength on a button (inlineMenu)"
     helptextHtml["FullMenu"] = "Show Stacked menus for inline or just active menu level.  (inlineMenu)"
     helptextHtml["AlwaysResizeMenu"] = "Always Resize the BottomMenu. (BottomMenu)"
+    helptextHtml["ShowInputlineMenu"] = "Show/Hide the BOT inputline menu."
+    helptextHtml["ExitMenuOnKeyb"] = "Show/Hide the ExitMenu option in Keyboard Menu."
     helptextHtml["restoredefault"] = "Restore the settings of this block back to the default config."
     helptextHtml["bEdit"] = "Open the dtgbot__configuser.json file and edit it directly."
 
@@ -819,7 +863,10 @@ FullMenu = true -- this determines whether to show all levels or skip the Level2
         <table id='tRestConfig' border="0">
             <tr><td>
                 <table id='tRestConfig1' border="1">
-                <tr><td colspan=2><b>Other DTGBOT settings</b></td></tr>
+                <tr>
+                    <td colspan=2><b>Other DTGBOT settings</b></td>
+                    <td colspan=4><input type="submit" id="restoredefault" value="restore defaults" onclick="RestoreDefaults()" onmouseover="HelpText(this.id)" /></td>
+                </tr>
                 </table>
             </td><td>
                 <table id='tRestConfig2' border="1">

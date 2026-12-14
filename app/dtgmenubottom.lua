@@ -1,4 +1,4 @@
-_G.dtgmenubottom_version = '1.0 202611181302'
+_G.dtgmenubottom_version = '1.0 202612141744'
 --[[
 	Script to support the Bottmon Menu Keyboard option for DTGBOT
 	Developer: jvdzande
@@ -159,7 +159,9 @@ function dtgmenubottom.makereplymenu(SendTo, Level, submenu, devicename)
   -- Start building the proper layout for the 3 levels of menu items
   -------------------------------------------------------------------
   -- Always add "exit_menu" as last option to level1 menu
-  l1menu = l1menu .. (DTGMenu_Lang[_G.MenuLanguage].command['exit_menu'] or 'Exit_Menu')
+  if ExitMenuOnKeyb then
+    l1menu = l1menu .. (DTGMenu_Lang[_G.MenuLanguage].command['exit_menu'] or 'Exit_Menu')
+  end
   ------------------------------
   -- start build total replymarkup
   local replymarkup = '{"keyboard":['

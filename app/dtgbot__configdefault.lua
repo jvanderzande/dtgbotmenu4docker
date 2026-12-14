@@ -1,5 +1,5 @@
 -- These are default dtgbotmenu settings that shouldn't be changed
-_G.dtgconfigdefault_version = '1.0 202505122059'
+_G.dtgconfigdefault_version = '1.0 202612141823'
 
 BotLogLevel                     = 1    --# Loglevel 0-99
 
@@ -20,6 +20,19 @@ AlwaysResizeMenu = true
 ButtonTextwidth = 22 -- Set the max text you want on the button. the Devicename will be truncated to fit the status in case requested.
 FullMenu = false     -- this determines whether to show all levels or skip the Level2 when level3 is shown
 
+-- Defined whether to show the ExitMenu option also on the regular keyboard,
+--  as it is now alo part of the input Menu
+ShowInputlineMenu = true
+ExitMenuOnKeyb = true
+--------------------------------------------------------------
+--> Define input menu commands
+DTGMenu_InputMenu_commands = {
+	[0] = {command = 'menu', description = 'menu'},
+	[1] = {command = 'exit_menu', description = 'exit_menu'},
+	[2] = {command = '_togglekeyboard', description = 'Swap Keyboard' },
+	[3] = {command = '_reloadconfig',  description = 'Reload DTGBot'},
+	[4] = {command = 'help',  description = 'Help'}
+}
 ---------------------------------------------------------------
 --> define the mainmenu menuitems.
 DTGMenu_Static_submenus         = {}
@@ -51,7 +64,7 @@ DTGMenu_Lang                    = {}
 DTGMenu_Lang['en']              = {
 	command = {
 		['back'] = 'Back',
-		['menu'] = 'menu',           -- define alternative for starting the menu
+		['menu'] = 'Show Menu',           -- define alternative for starting the menu
 		['exit_menu'] = 'Exit Menu', -- define alternative for exiting the menu.. also used as button text
 		['home'] = 'Home',           -- define alternative for Home for inline menus
 	},
@@ -163,8 +176,8 @@ DTGMenu_Lang["it"] = {
 DTGMenu_Lang['nl']  = {
 	command = {
 		['back'] = 'Terug',
-		['menu'] = 'Start_Menu',      -- define alternative for starting the menu
-		['exit_menu'] = 'Stop_menu',  -- define alternative for exiting the menu.. also used as button text
+		['menu'] = 'Start Menu',      -- define alternative for starting the menu
+		['exit_menu'] = 'Stop Menu',  -- define alternative for exiting the menu.. also used as button text
 		['home'] = 'Thuis',            -- define alternative for Home for inline menus
 	},
 	switch_options = {

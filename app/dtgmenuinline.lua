@@ -1,4 +1,4 @@
-_G.dtgmenuinline_version = '1.0 202611181303'
+_G.dtgmenuinline_version = '1.0 202612141744'
 local dtgmenuinline = {}
 
 --[[
@@ -198,9 +198,10 @@ function dtgmenuinline.makereplymenu(SendTo, Level, submenu, devicename)
   t, newbutton = dtgmenuinline.buildmenuitem(menuhome, 'menu', 'menu', SubMenuwidth, t)
   --  t, newbutton = dtgmenuinline.buildmenuitem('Menu', 'menu', 'menu', SubMenuwidth, t)
   l1menu = l1menu .. newbutton
-  t, newbutton = dtgmenuinline.buildmenuitem(menuexit, 'menu', 'exit', SubMenuwidth, t)
-  --  t, newbutton = dtgmenuinline.buildmenuitem('Exit', 'menu', 'exit', SubMenuwidth, t)
-  l1menu = l1menu .. newbutton
+  if ExitMenuOnKeyb then
+    t, newbutton = dtgmenuinline.buildmenuitem(menuexit, 'menu', 'exit', SubMenuwidth, t)
+    l1menu = l1menu .. newbutton
+  end
   l1menu = l1menu .. ']'
   replymarkup = replymarkup .. l1menu .. ']'
   --(not working with inline keyboards (yet?). add the resize menu option when desired. this sizes the keyboard menu to the size required for the options

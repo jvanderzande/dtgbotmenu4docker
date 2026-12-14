@@ -1,4 +1,4 @@
-_G.dtgmenu_version = '1.0 202512231627'
+_G.dtgmenu_version = '1.0 202612141743'
 -- ============================================================================================================
 -- ============================================================================================================
 -- Menu script which enables the option in DTGBOT to use a reply keyboard to perform actions on:
@@ -30,6 +30,9 @@ _G.dtgmenu_version = '1.0 202512231627'
 --------------------------------------
 local config = ''
 
+_G.ShowInputlineMenu = ShowInputlineMenu == true
+_G.ExitMenuOnKeyb = ExitMenuOnKeyb == true
+_G.DTGMenu_InputMenu_commands = DTGMenu_InputMenu_commands or {}
 _G.DTGMenu_Static_submenus = DTGMenu_Static_submenus or {}
 _G.MenuLanguage = MenuLanguage or _G.DomoLanguage
 _G.DTGMenu_Lang = DTGMenu_Lang or {}
