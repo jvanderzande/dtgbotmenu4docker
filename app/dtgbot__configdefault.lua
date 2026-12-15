@@ -1,5 +1,5 @@
 -- These are default dtgbotmenu settings that shouldn't be changed
-_G.dtgconfigdefault_version = '1.0 202612141823'
+_G.dtgconfigdefault_version = '1.0 202612150959'
 
 BotLogLevel                     = 1    --# Loglevel 0-99
 
@@ -27,11 +27,10 @@ ExitMenuOnKeyb = true
 --------------------------------------------------------------
 --> Define input menu commands
 DTGMenu_InputMenu_commands = {
-	[0] = {command = 'menu', description = 'menu'},
-	[1] = {command = 'exit_menu', description = 'exit_menu'},
+	[0] = {command = 'menu', description = '*menu'},
+	[1] = {command = 'exit_menu', description = '*exit_menu'},
 	[2] = {command = '_togglekeyboard', description = 'Swap Keyboard' },
-	[3] = {command = '_reloadconfig',  description = 'Reload DTGBot'},
-	[4] = {command = 'help',  description = 'Help'}
+	[3] = {command = 'help',  description = 'Help'}
 }
 ---------------------------------------------------------------
 --> define the mainmenu menuitems.

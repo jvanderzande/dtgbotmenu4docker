@@ -1,4 +1,4 @@
-_G.dtgmenu_version = '1.0 202612141743'
+_G.dtgmenu_version = '1.0 202612150956'
 -- ============================================================================================================
 -- ============================================================================================================
 -- Menu script which enables the option in DTGBOT to use a reply keyboard to perform actions on:
@@ -70,6 +70,9 @@ DTGMenu_Lang[_G.MenuLanguage].devices_options = DTGMenu_Lang[_G.MenuLanguage].de
 DTGMenu_Lang[_G.MenuLanguage].text = DTGMenu_Lang[_G.MenuLanguage].text or {}
 
 -- we do not allow spaces in these commands so replace them by underscore
+DTGMenu_Lang[_G.MenuLanguage].command['*back'] = (DTGMenu_Lang[_G.MenuLanguage].command['back'] or 'Back')
+DTGMenu_Lang[_G.MenuLanguage].command['*menu'] = (DTGMenu_Lang[_G.MenuLanguage].command['menu'] or 'Start Menu')
+DTGMenu_Lang[_G.MenuLanguage].command['*exit_menu'] = (DTGMenu_Lang[_G.MenuLanguage].command['exit_menu'] or 'Exit Menu')
 DTGMenu_Lang[_G.MenuLanguage].command['back'] = (DTGMenu_Lang[_G.MenuLanguage].command['back'] or 'Back'):gsub(' ', '_')
 DTGMenu_Lang[_G.MenuLanguage].command['menu'] = (DTGMenu_Lang[_G.MenuLanguage].command['menu'] or 'Menu'):gsub(' ', '_')
 DTGMenu_Lang[_G.MenuLanguage].command['exit_menu'] = (DTGMenu_Lang[_G.MenuLanguage].command['exit_menu'] or 'Exit_Menu'):gsub(' ', '_')
