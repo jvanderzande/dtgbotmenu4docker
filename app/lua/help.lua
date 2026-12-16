@@ -23,16 +23,24 @@ function help_module.handler(parsed_cli)
 	if DTGMenu_Lang[_G.MenuLanguage].command['menu'] and DTGMenu_Lang[_G.MenuLanguage].command['menu']:lower() ~= 'menu' then
 		HelpText = HelpText .. ' or /' .. DTGMenu_Lang[_G.MenuLanguage].command['menu']
 	end
-	HelpText = HelpText .. '\n'
 	HelpText = HelpText .. 'Keyboard toggle: /_ToggleKeyboard \n'
 	HelpText = HelpText .. 'Reload Config: /_reloadconfig \n'
-	HelpText = HelpText .. 'Reload modules: /_reloadmodules \n\n'
+
 	HelpText = HelpText .. '⚠️ Available Lua commands ⚠️ \n'
-	for i, help in pairs(_G.Available_Commands) do
-		Print_to_Log(2, 'add Lua >', i, help.description)
-		HelpText = HelpText .. '/' .. string.match(help.description, '%S+') .. ', '
+	local keys = {}
+	for i in pairs(_G.Available_Commands) do
+			table.insert(keys, i)
 	end
-	HelpText = string.sub(HelpText, 1, -3) .. '\nHelp Command - gives usage information, i.e. Help On \n\n'
+	table.sort(keys, function(a, b)
+			return a:lower() < b:lower()
+	end)
+	for _, i in ipairs(keys) do
+			local help = _G.Available_Commands[i]
+
+			Print_to_Log(2, 'add Lua >', i, help.description)
+			HelpText = HelpText .. '- /' .. i .. ' - ' .. help.description:sub(1,40) .. '\n'
+	end
+	-- HelpText = string.sub(HelpText, 1, -3) .. '\nHelp Command - gives usage information, i.e. Help On \n\n'
 	--  Telegram_SendMessage(SendTo,HelpText,ok_cb,false)
 	local Functions = io.popen('ls ' .. _G.BotBashScriptPath .. '*.sh')
 	HelpText = HelpText .. '⚠️ Available Shell commands ⚠️ \n'
@@ -41,7 +49,7 @@ function help_module.handler(parsed_cli)
 			Print_to_Log(2, 'add Bash >', line)
 			local BSPos = line:match '^.*()/' or 0
 			DotPos = string.find(line, '%.') or 0
-			HelpText = HelpText .. '-' .. string.sub(line, BSPos, DotPos - 1) .. '\n'
+			HelpText = HelpText .. '- /' .. string.sub(line, BSPos, DotPos - 1) .. '\n'
 		end
 	end
 	Print_to_Log(1, 'Returned [/]Start help information.')
@@ -50,8 +58,8 @@ function help_module.handler(parsed_cli)
 end
 
 local help_commands = {
-	['help'] = { handler = help_module.handler, description = 'help - list all help information' },
-	['start'] = { handler = help_module.handler, description = 'start - list all help information' }
+	['help'] = { handler = help_module.handler, description = 'list all help information' },
+	['start'] = { handler = help_module.handler, description = 'start menu' }
 }
 
 function help_module.get_commands()

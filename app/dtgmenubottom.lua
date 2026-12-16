@@ -1,4 +1,4 @@
-_G.dtgmenubottom_version = '1.0 202612141744'
+_G.dtgmenubottom_version = '1.0 202612160929'
 --[[
 	Script to support the Bottmon Menu Keyboard option for DTGBOT
 	Developer: jvdzande
@@ -663,20 +663,20 @@ function dtgmenubottom.handler(menu_cli, SendTo, commandline)
       end
       Selector_Option = (Selector_Option) * 10
       Print_to_Log(2, '    -> Selector Switch level found ', Selector_Option, LevelNames, action)
-      response = Domo_sSwitchName(realdevicename, DeviceType, SwitchType, idx, 'Set Level ' .. Selector_Option)
+      response = Domo_SwitchName(realdevicename, DeviceType, 'Set Level ' .. Selector_Option)
     else
       response = 'Selector Option not found:' .. action
     end
   elseif ChkInTable(string.lower(DTGMenu_Lang[_G.MenuLanguage].switch_options['Off']), string.lower(action)) then
-    response = Domo_sSwitchName(realdevicename, DeviceType, SwitchType, idx, 'Off')
+    response = Domo_SwitchName(realdevicename, DeviceType, 'Off')
   elseif ChkInTable(string.lower(DTGMenu_Lang[_G.MenuLanguage].switch_options['On']), string.lower(action)) then
-    response = Domo_sSwitchName(realdevicename, DeviceType, SwitchType, idx, 'On')
+    response = Domo_SwitchName(realdevicename, DeviceType, 'On')
   elseif string.find(action, '%d') then           -- assume a percentage is specified.
     -- calculate the proper level to set the dimmer
     action = action:gsub('%%', '')                -- remove % sign
     rellev = tonumber(action) * MaxDimLevel / 100 -- calculate the relative level
     action = string.format('%.0f', rellev)        -- remove decimals
-    response = Domo_sSwitchName(realdevicename, DeviceType, SwitchType, idx, 'Set Level ' .. action)
+    response = Domo_SwitchName(realdevicename, DeviceType, 'Set Level ' .. action)
   elseif action == '+' or action == '-' then
     -- calculate the proper level to set the dimmer
     dstatus = tostring(status2number(dstatus))
@@ -690,7 +690,7 @@ function dtgmenubottom.handler(menu_cli, SendTo, commandline)
     end
     rellev = MaxDimLevel / 100 * tonumber(action) -- calculate the relative level
     action = string.format('%.0f', rellev)        -- remove decimals
-    response = Domo_sSwitchName(realdevicename, DeviceType, SwitchType, idx, 'Set Level ' .. action)
+    response = Domo_SwitchName(realdevicename, DeviceType, 'Set Level ' .. action)
   elseif commandline == '?' then
     -------------------------------------------------
     -- Unknown Action

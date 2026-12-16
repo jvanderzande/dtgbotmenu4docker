@@ -33,7 +33,7 @@ local function switch(parsed_cli)
 			end
 			if DeviceID ~= nil then
 				-- Now switch the device
-				response = response .. Domo_SwitchID(DeviceName, DeviceID, switchtype, command) .. '\n'
+				response = response .. Domo_SwitchIDX(DeviceID, switchtype, command) .. '\n'
 			else
 				response = response .. 'Device ' .. DeviceName .. ' was not found on Domoticz - please check spelling and capitalisation' .. '\n'
 			end
@@ -51,8 +51,8 @@ function on_module.handler(parsed_cli)
 end
 
 local on_commands = {
-	['on'] = { handler = on_module.handler, description = 'on - on devicename - switches devicename on' },
-	['off'] = { handler = on_module.handler, description = 'off - off devicename - switches devicename off' }
+	['on'] = { handler = on_module.handler, description = 'on devicename - switches devicename on' },
+	['off'] = { handler = on_module.handler, description = 'off devicename - switches devicename off' }
 }
 
 function on_module.get_commands()

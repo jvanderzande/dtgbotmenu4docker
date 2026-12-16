@@ -1,4 +1,4 @@
-_G.dtgbot_inlineaction_version = '1.0 202609171415'
+_G.dtgbot_inlineaction_version = '1.0 202612160929'
 
 --[[
 	Script to support the Inline Menu options for any telegram message DTGBOT
@@ -158,7 +158,7 @@ local function process_device_action(DeviceName, action, isdevice, switchtype, u
 			Print_to_Log(3, ' 2. action Set Level:' .. action)
 		end
 		-- Now switch the device or scene
-		response, status = Domo_sSwitchName(DeviceName, switchtype, switchtype, DeviceID, action)
+		response, status = Domo_SwitchName(DeviceName, switchtype, action)
 		Print_to_Log(2, 'DeviceName:"' .. DeviceName .. '" updated Set Level:' .. action)
 	end
 	-- remove info when /silent is provided as parameter > 3

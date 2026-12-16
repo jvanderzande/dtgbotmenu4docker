@@ -1,4 +1,4 @@
-_G.dtg_domoticz_version = '1.0 202609171327'
+_G.dtg_domoticz_version = '1.0 202612161522'
 --[[
 	A set of support functions used for DTGBOT
 	Developer: Jos v.d.Zande
@@ -425,6 +425,11 @@ end
 
 -- Switch functions
 function Domo_SwitchID(DeviceName, idx, DeviceType, state)
+	-- old function for backwards compatibility for user lua modules
+	Domo_SwitchIDX(idx, DeviceType, state)
+end
+function Domo_SwitchIDX(idx, DeviceType, state)
+	DeviceName = Domo_Name_From_Idx(idx,DeviceType)
 	if string.lower(state) == 'on' then
 		state = 'On'
 	elseif string.lower(state) == 'off' then
@@ -434,43 +439,47 @@ function Domo_SwitchID(DeviceName, idx, DeviceType, state)
 	end
 	local dUrl = 'type=command&param=switch' .. DeviceType .. '&idx=' .. idx .. '&switchcmd=' .. state
 	local decoded_response, status = PerformDomoticzRequest(dUrl, 2)
-
 	if _G.Check_Json_Result(decoded_response) then
-		return 'Switched ' .. DeviceName .. ' ' .. state
+		return 'Switched ' .. idx .. ' - '  .. DeviceName .. ' to ' .. state
 	end
-	return 'Failed to switch ' .. DeviceName .. ' to ' .. state
+	return 'Failed to switch ' .. idx .. ' - ' .. DeviceName .. ' to ' .. state
 end
 
 function Domo_sSwitchName(DeviceName, DeviceType, SwitchType, idx, state)
+	-- old function for backwards compatibility for user lua modules
+	Domo_SwitchName(DeviceName, DeviceType, state)
+end
+function Domo_SwitchName(DeviceName, DeviceType, state)
 	local dUrl, response, status, decoded_response
-	state = StrTrim(state)
+	local idx = Domo_Idx_From_Name(DeviceName, DeviceType)
 	if idx == nil then
-		response = 'Devicename ' .. DeviceName .. ' is nil.'
+		response = DeviceType .. ' Devicename ' .. DeviceName .. ' is unknown.'
 		return response, 990
+	end
+	--
+	state = StrTrim(state)
+	local subgroup = 'light'
+	if DeviceType == 'scenes' then
+		subgroup = 'scene'
+	end
+	if string.lower(state) == 'on' then
+		state = 'On'
+		dUrl = 'type=command&param=switch' .. subgroup .. '&idx=' .. idx .. '&switchcmd=' .. state
+	elseif string.lower(state) == 'off' then
+		state = 'Off'
+		dUrl = 'type=command&param=switch' .. subgroup .. '&idx=' .. idx .. '&switchcmd=' .. state
+	elseif string.lower(string.sub(state, 1, 9)) == 'set level' then
+		dUrl = 'type=command&param=switch' .. subgroup .. '&idx=' .. idx .. '&switchcmd=Set%20Level&level=' .. string.sub(state, 11)
 	else
-		local subgroup = 'light'
-		if DeviceType == 'scenes' then
-			subgroup = 'scene'
-		end
-		if string.lower(state) == 'on' then
-			state = 'On'
-			dUrl = 'type=command&param=switch' .. subgroup .. '&idx=' .. idx .. '&switchcmd=' .. state
-		elseif string.lower(state) == 'off' then
-			state = 'Off'
-			dUrl = 'type=command&param=switch' .. subgroup .. '&idx=' .. idx .. '&switchcmd=' .. state
-		elseif string.lower(string.sub(state, 1, 9)) == 'set level' then
-			dUrl = 'type=command&param=switch' .. subgroup .. '&idx=' .. idx .. '&switchcmd=Set%20Level&level=' .. string.sub(state, 11)
-		else
-			response = 'state must be on, off or set level!'
-			return response, 991
-		end
-		Print_to_Log(9, '   -- PerformDomoticzRequest:', dUrl)
-		decoded_response, status = PerformDomoticzRequest(dUrl, 2)
-		if _G.Check_Json_Result(decoded_response) then
-			response = DTGMenu_translate_desc(_G.MenuLanguage, 'Switched') .. ' ' .. (DeviceName or '?') .. ' => ' .. (state or '?')
-		else
-			response = 'Failed to switch ' .. (DeviceName or '?') .. ' to ' .. (state or '?')
-		end
+		response = 'state must be on, off or set level!'
+		return response, 991
+	end
+	Print_to_Log(9, '   -- PerformDomoticzRequest:', dUrl)
+	decoded_response, status = PerformDomoticzRequest(dUrl, 2)
+	if _G.Check_Json_Result(decoded_response) then
+		response = DTGMenu_translate_desc(_G.MenuLanguage, 'Switched') .. ' ' .. (DeviceName or '?') .. ' => ' .. (state or '?')
+	else
+		response = 'Failed to switch ' .. (DeviceName or '?') .. ' to ' .. (state or '?')
 	end
 	Print_to_Log(0, '   -< performed action on Device ' .. DeviceName .. ' (' .. idx .. ')=>' .. (state or '?') .. '  response:' .. response)
 	return response, status

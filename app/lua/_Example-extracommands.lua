@@ -1,10 +1,31 @@
 --[[
-#### Example for a Location message !!!!!
+#### Example LUA module which you can use as a model for your own additions
+-- this module is disabled until your removed the return
+-- Make sure you rename the LUA file to something else to avoid it being replaced by updates
+-- remove any of the functions / commands that you don't need to use.
 ]]
-local other_private_message_module = {}
---JSON = assert(loadfile "_G.JSON.lua")() -- one-time load of the routines
 
-function other_private_message_module.handler(parsed_cli)
+local extra_cmds = {};
+
+function extra_cmds.garageopen()
+	Print_to_Log(1, '### Extra command ==> garageopen')
+	local response, status = _G.Domo_SwitchName('testswitch', 'devices', 'On')
+	if status == 200 then
+		return status, 'Garage open commands send'
+	end
+	return status, 'Garage open commands failed error:'..status
+end
+
+function extra_cmds.garageclose()
+	Print_to_Log(1, '### Extra command ==> garageclose')
+	local response, status = _G.Domo_SwitchName('testswitch', 'devices', 'Off')
+	if status == 200 then
+		return status, 'Garage close commands send'
+	end
+	return status, 'Garage close commands failed error:'..status
+end
+
+function extra_cmds.privatemsg(parsed_cli)
   Print_to_Log(1, "Start processing other_private_messages.")
   local response = "Done"
   local status
@@ -51,12 +72,16 @@ function other_private_message_module.handler(parsed_cli)
   return status, lastupdate .. '->' .. response
 end
 
-local other_private_message_commands = {
-  ["other_private_message"] = {handler = other_private_message_module.handler, description = "other_private_message ...."}
+-- Define here the extra LUA Module commands you want to do with "/yourcommand" or just "yourcommand"
+-- Remove the -- infront of the line to enable the command defined on that line
+local extra_commands = {
+	-- ['garageopen']  = { handler = extra_cmds.garageopen, description = 'Garage Open' },
+	-- ['garageclose'] = { handler = extra_cmds.garageclose, description = 'Garage Close' },
+  -- ["private_message"] = {handler = extra_cmds.privatemsg, description = "private_message ...."},
 }
 
-function other_private_message_module.get_commands()
-  return other_private_message_commands
+function extra_cmds.get_commands()
+	return extra_commands;
 end
 
-return other_private_message_module
+return extra_cmds;

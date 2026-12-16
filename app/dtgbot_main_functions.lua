@@ -1,4 +1,4 @@
-_G.dtg_main_functions_version = '1.0 202612141830'
+_G.dtg_main_functions_version = '1.0 202612161605'
 _G.msgids_removed = {}
 --[[
 	Functions library for the Main process in DTGBOT
@@ -346,6 +346,7 @@ function HandleCommand(cmd, SendTo, Group, MessageId, chat_type)
 
 	-- strip the beginning / from any command
 	-- the / infront of a comment make the text a link you can click by Telegram, so usefull to add in send text.
+	local isslashcmd = cmd:match('^/')
 	cmd = cmd:gsub('^/', '')
 	-- get commandline parameters
 	for w in cmd:gmatch('([^ ]+)') do
@@ -376,8 +377,8 @@ function HandleCommand(cmd, SendTo, Group, MessageId, chat_type)
 	end
 
 	local savereplymarkup = ''
-	if (parsed_command[2] ~= 'inlineaction')
-		and (_G.Persistent.UseDTGMenu == 1
+	if (parsed_command[2] ~= 'inlineaction') and (
+			(_G.Persistent.UseDTGMenu == 1 and not isslashcmd)
 			or string.lower(parsed_command[2]) == DTGMenu_Lang[_G.MenuLanguage].command['menu']
 			or string.lower(parsed_command[2]) == 'dtgmenu'
 			or string.lower(parsed_command[2]) == 'menu')
@@ -419,32 +420,9 @@ function HandleCommand(cmd, SendTo, Group, MessageId, chat_type)
 	-- command reload modules will reload all LUA modules without having to restart the Service
 	--Print_to_Log(0, '-> ' .. string.lower(cmd) .. " =?= " .. string.lower(DTGMenu_Lang[_G.MenuLanguage].command['exit_menu'] or '???'))
 
-	if string.lower(parsed_command[2]) == '_reloadmodules' then
-		Print_to_Log(0, '-> Start _reloadmodules process.')
-		if MenuMessagesCleanOnExit then
-			-- remove all previous menu messages
-			Telegram_Save_Clean_Messages(SendTo, 0, 0, 'menu', true)
-			-- remove the exit_menu message
-			Telegram_Remove_Message(SendTo, MessageId)
-			-- set MessageId to '' because we can't reply to it anymore
-			MessageId = ''
-		end
-		text = DTGMenu_translate_desc(_G.MenuLanguage, 'exit', 'exit Menu type /menu to show it again.')
-		Telegram_SendMessage(SendTo, 'Reloading dtgbot:' .. text, MessageId, replymarkup, '', handled_by)
-		os.exit(1)
-
-		--[[ this doesn't update the LUA changes in the loaded chuncks so restart for now.
-		text = 'modules reloaded'
-		found = true
-		_G.Available_Commands = {}
-		-- ensure the require packages for dtgmenu are removed
-		package.loaded['dtgmenubottom'] = nil
-		package.loaded['dtgmenuinline'] = nil
-		-- Now reload the modules
-		Load_LUA_Modules()
-		]]
-	elseif string.lower(parsed_command[2]) == '_reloadconfig' then
-		Print_to_Log(0, '-> Start _reloadconfig process.')
+	if string.lower(parsed_command[2]) == '_reloadconfig'
+	or string.lower(parsed_command[2]) == '_reloadmodules' then
+		Print_to_Log(0, '-> Init restart process.')
 		if MenuMessagesCleanOnExit then
 			-- remove all previous menu messages
 			Telegram_Save_Clean_Messages(SendTo, 0, 0, 'menu', true)
@@ -521,7 +499,11 @@ function HandleCommand(cmd, SendTo, Group, MessageId, chat_type)
 		found = true
 	elseif not found then
 		-- check for loaded LUA modules
-		Print_to_Log(9, _G.Sprintf('Not found as Menu or Fixed command so try Lua or Bash options for %s', string.lower(parsed_command[2])))
+		if isslashcmd then
+			Print_to_Log(9, _G.Sprintf('Slash / command so check Lua or Bash options for %s', string.lower(parsed_command[2])))
+		else
+			Print_to_Log(9, _G.Sprintf('Not found as Menu or Fixed command so try Lua or Bash options for %s', string.lower(parsed_command[2])))
+		end
 		command_dispatch = _G.Available_Commands[string.lower(parsed_command[2])]
 		if command_dispatch then
 			Print_to_Log(9, _G.Sprintf('->run lua command %s', string.lower(parsed_command[2])))
@@ -849,7 +831,7 @@ function Load_LUA_Modules()
 	local result_status4, result4 = xpcall(Load_LUA_Module, ErrorHandler, 'dtgbot_inlineaction', _G.ScriptDirectory)
 	result4 = result4 or { '?', '?' }
 	if not result_status4 then
-		Print_to_Log(0, _G.Sprintf("!! Module dtgbot_inlineaction failed to load, so won't be available until a 'reloadmodules' command:\nError:%s\n%s", result4[1], result4[2]))
+		Print_to_Log(0, _G.Sprintf("!! Module dtgbot_inlineaction failed to load, so won't be available until a '_reloadmodules' command:\nError:%s\n%s", result4[1], result4[2]))
 	else
 		Print_to_Log(0, ' -module->dtgbot_inlineaction  commands:' .. (result4 or '???'))
 	end
@@ -881,7 +863,7 @@ function Load_LUA_Modules()
 			local result_status4, result4 = xpcall(Load_LUA_Module, ErrorHandler, m, _G.BotLuaScriptPath)
 			result4 = result4 or { '?', '?' }
 			if not result_status4 then
-				Print_to_Log(0, _G.Sprintf("!! Module %s failed to load, so won't be available until a 'reloadmodules' command:\nError:%s\n%s", m, result4[1], result4[2]))
+				Print_to_Log(0, _G.Sprintf("!! Module %s failed to load, so won't be available until a '_reloadmodules' command:\nError:%s\n%s", m, result4[1], result4[2]))
 			else
 				Print_to_Log(2, ' -module->' .. (m or '???') .. '  commands:' .. (result4 or '???'))
 			end
@@ -975,18 +957,18 @@ function Telegram_SetMainMenu()
 	local inpcommands = ''
 	if (ShowInputlineMenu and _G.ConfigActive.DTGMenu_InputMenu_commands) then
 		local result = {}
-		Print_to_Log(0, 'lang:' .. _G.MenuLanguage .. 'items:' .. (JSON.encode(_G.DTGMenu_Lang[_G.MenuLanguage]) or '??') )
+		Print_to_Log(3, 'lang:' .. _G.MenuLanguage .. 'items:' .. (JSON.encode(_G.DTGMenu_Lang[_G.MenuLanguage]) or '??') )
 		for i = 0, 10 do
 			local item = _G.ConfigActive.DTGMenu_InputMenu_commands[tostring(i)]
 			if item then
-				Print_to_Log(0, 'lang:' .. _G.MenuLanguage .. ' item.description:' .. (item.description or '??')  .. ' trans: ' .. (_G.DTGMenu_Lang[_G.MenuLanguage].command[item.description] or '??') )
+				Print_to_Log(3, 'lang:' .. _G.MenuLanguage .. ' item.description:' .. (item.description or '??')  .. ' trans: ' .. (_G.DTGMenu_Lang[_G.MenuLanguage].command[item.description] or '??') )
 				table.insert(result, {
 					command = item.command,
 					description = _G.DTGMenu_Lang[_G.MenuLanguage].command[item.description] or item.description
 				})
 			end
 		end
-		inpcommands = JSON.encode(result) or ''
+		inpcommands = tostring(JSON.encode(result) or '')
 	end
 	-- Set the Menu as requested
 	local TBmenu = '{"type":"commands"}'
@@ -996,9 +978,9 @@ function Telegram_SetMainMenu()
 
 	local response, status = _G.PerformTelegramRequest(_G.Telegram_Url .. 'setChatMenuButton?commands=' .. Url_Encode(TBmenu))
 	if status == 200 then
-		Print_to_Log(0, _G.Sprintf('Set setChatMenuButton done. status=%s -> %s', status, response))
+		Print_to_Log(2, _G.Sprintf('Set setChatMenuButton done. status=%s -> %s', status, response))
 	else
-		Print_to_Log(0, _G.Sprintf('Set setChatMenuButton failed. status=%s -> %s', status, response))
+		Print_to_Log(2, _G.Sprintf('Set setChatMenuButton failed. status=%s -> %s', status, response))
 	end
 	-- Remove the menu settings when requested
 	if inpcommands == '' then

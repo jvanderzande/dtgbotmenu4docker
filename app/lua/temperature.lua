@@ -144,8 +144,8 @@ end
 
 local temperature_commands = {
 	['tempall'] = { handler = temperature_module.handler, description = 'tempall - show all devices with a temperature value.' },
-	['temperature'] = { handler = temperature_module.handler, description = 'temperature - temperature devicename - returns temperature level of devicename and when last updated' },
-	['temperatures'] = { handler = temperature_module.handler, description = 'temperatures - temperatures - returns temperature level of DevicesWithTemperatures and when last updated' }
+	['temperature'] = { handler = temperature_module.handler, description = 'temperature devicename - returns temperature level of devicename and when last updated' },
+	['temperatures'] = { handler = temperature_module.handler, description = 'temperatures - returns temperature level of DevicesWithTemperatures and when last updated' }
 }
 
 function temperature_module.get_commands()

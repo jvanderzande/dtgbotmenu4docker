@@ -1,4 +1,4 @@
-_G.dtgmenuinline_version = '1.0 202612141744'
+_G.dtgmenuinline_version = '1.0 202612160929'
 local dtgmenuinline = {}
 
 --[[
@@ -588,7 +588,7 @@ function dtgmenuinline.handler(menu_cli, SendTo)
       end
       Selector_Option = (Selector_Option) * 10
       Print_to_Log(2, '    -> Selector Switch level found ', Selector_Option, LevelNames, action)
-      response = Domo_sSwitchName(realdevicename, DeviceType, SwitchType, idx, 'Set Level ' .. Selector_Option)
+      response = Domo_SwitchName(realdevicename, DeviceType, 'Set Level ' .. Selector_Option)
     else
       response = 'Selector Option not found:' .. action
     end
@@ -596,15 +596,15 @@ function dtgmenuinline.handler(menu_cli, SendTo)
     -- regular On/Off/Set Level
     -------------------------------------------------
   elseif ChkInTable(string.lower(DTGMenu_Lang[_G.MenuLanguage].switch_options['Off']), string.lower(action)) then
-    response = Domo_sSwitchName(realdevicename, DeviceType, SwitchType, idx, 'Off')
+    response = Domo_SwitchName(realdevicename, DeviceType, 'Off')
   elseif ChkInTable(string.lower(DTGMenu_Lang[_G.MenuLanguage].switch_options['On']), string.lower(action)) then
-    response = Domo_sSwitchName(realdevicename, DeviceType, SwitchType, idx, 'On')
+    response = Domo_SwitchName(realdevicename, DeviceType, 'On')
   elseif string.find(action, '%d') then           -- assume a percentage is specified.
     -- calculate the proper level to set the dimmer
     action = action:gsub('%%', '')                -- remove % sign
     rellev = tonumber(action) * MaxDimLevel / 100 -- calculate the relative level
     action = string.format('%.0f', rellev)        -- remove decimals
-    response = Domo_sSwitchName(realdevicename, DeviceType, SwitchType, idx, 'Set Level ' .. action)
+    response = Domo_SwitchName(realdevicename, DeviceType, 'Set Level ' .. action)
   elseif action == '+' or action == '-' then
     -- calculate the proper leve lto set the dimmer
     dstatus = tostring(status2number(dstatus))
@@ -614,7 +614,7 @@ function dtgmenuinline.handler(menu_cli, SendTo)
     if tonumber(action) < 0 then action = '0' end
     rellev = MaxDimLevel / 100 * tonumber(action) -- calculate the relative level
     action = string.format('%.0f', rellev)        -- remove decimals
-    response = Domo_sSwitchName(realdevicename, DeviceType, SwitchType, idx, 'Set Level ' .. action)
+    response = Domo_SwitchName(realdevicename, DeviceType, 'Set Level ' .. action)
     -------------------------------------------------
     -- Unknown Action
     -------------------------------------------------

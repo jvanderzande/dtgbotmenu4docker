@@ -194,6 +194,16 @@ if (strtolower(getenv('CHECK4UPDATES')) == 'y') {
         return tempElement.value;
     }
 
+    function escapeHtml(text) {
+        return text.replace(/[&<>"']/g, char => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        })[char]);
+    }
+
     function Get_log(LogAction = 0) {
 
         // Download content textarea (dtgbot.log)
@@ -225,7 +235,7 @@ if (strtolower(getenv('CHECK4UPDATES')) == 'y') {
             timeout: 2000,
             success: function(rdata) {
                 try {
-                        jdata = JSON.parse(rdata);
+                    jdata = JSON.parse(rdata);
                 }
                 catch (err) {
                     console.warn("Invalid logfile response:", err.message);
@@ -264,7 +274,7 @@ if (strtolower(getenv('CHECK4UPDATES')) == 'y') {
                         if ((lines[index+1]||'').indexOf("No bot messages") > 0 ) {
                             if (!skip) {
                                 loglines++;
-                                result.push(line);
+                                result.push(escapeHtml(line));
                                 //result.push(line);
                                 skip = true
                             } else {
@@ -287,7 +297,7 @@ if (strtolower(getenv('CHECK4UPDATES')) == 'y') {
                         LastCycle = line.substring(0,19)
                     }
                     loglines++;
-                    result.push(line);
+                    result.push(escapeHtml(line));
                     //result.push(line);
                     prevline = line;
                 });
