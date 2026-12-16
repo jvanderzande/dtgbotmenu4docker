@@ -1,4 +1,4 @@
-_G.dtgbot_version = '1.0 202612140935'
+_G.dtgbot_version = '1.0 202612161629'
 --[[
 	Main process for DTGBOT
 	Developer: jvdzande
@@ -317,7 +317,10 @@ local yreturn_status, yresult =
 			os.execute('mkdir -p ' .. _G.BotSaveScriptPath.. 'lua/' .. ' >> ' .. _G.BotLogFile)
 			-- save current version first
 			os.execute('cp -u -p ' .. _G.BotBashScriptPath .. '* ' .. _G.BotSaveScriptPath.. 'bash/ >> ' .. _G.BotLogFile .. ' 2>&1')
-			os.execute('cp -u -p ' .. _G.BotBashScriptPath .. '* ' .. _G.BotSaveScriptPath.. 'lua/ >> ' .. _G.BotLogFile .. ' 2>&1')
+			os.execute('cp -u -p ' .. _G.BotLuaScriptPath .. '* ' .. _G.BotSaveScriptPath.. 'lua/ >> ' .. _G.BotLogFile .. ' 2>&1')
+			-- remove decommisioned standard modules
+			os.execute('rm "' .. _G.BotLuaScriptPath .. 'other_private_message.lua" >> ' .. _G.BotLogFile .. ' 2>&1')
+			os.execute('rm "' .. _G.BotLuaScriptPath .. 'utility.lua" >> ' .. _G.BotLogFile .. ' 2>&1')
 			-- copy updates
 			os.execute('cp -u -p ' .. _G.ScriptDirectory .. 'bash/* ' .. _G.BotBashScriptPath .. ' >> ' .. _G.BotLogFile .. ' 2>&1')
 			os.execute('cp -u -p ' .. _G.ScriptDirectory .. 'lua/* ' .. _G.BotLuaScriptPath .. ' >> ' .. _G.BotLogFile .. ' 2>&1')
